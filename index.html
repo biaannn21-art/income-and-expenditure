@@ -1,0 +1,689 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#101916">
+
+<title>MoneyBot - Personal Finance</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background: #101916;
+    color: white;
+    padding: 18px;
+}
+
+.container {
+    max-width: 480px;
+    margin: auto;
+}
+
+header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin: 10px 0 25px;
+}
+
+.logo {
+    font-size: 25px;
+    font-weight: bold;
+    color: #6ee7b7;
+}
+
+.version {
+    font-size: 11px;
+    color: #9ab5a8;
+}
+
+.card {
+    background: #1b3029;
+    border: 1px solid #294439;
+    padding: 18px;
+    border-radius: 15px;
+    margin-bottom: 15px;
+}
+
+.label {
+    color: #a7c5b7;
+    font-size: 12px;
+}
+
+.balance {
+    font-size: 30px;
+    font-weight: bold;
+    margin: 12px 0;
+    overflow-wrap: anywhere;
+}
+
+.stats {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+}
+
+.stat-value {
+    font-size: 18px;
+    margin-top: 10px;
+    overflow-wrap: anywhere;
+}
+
+h3 {
+    font-size: 16px;
+    margin-bottom: 14px;
+}
+
+.progress {
+    height: 11px;
+    background: #355047;
+    border-radius: 20px;
+    overflow: hidden;
+    margin: 14px 0;
+}
+
+.progress-bar {
+    width: 0%;
+    height: 100%;
+    background: #6ee7b7;
+    transition: width .3s;
+}
+
+input, select {
+    width: 100%;
+    padding: 13px;
+    margin: 7px 0;
+    border: 1px solid #355047;
+    border-radius: 9px;
+    background: #293c35;
+    color: white;
+    outline: none;
+    font-size: 14px;
+}
+
+button {
+    width: 100%;
+    padding: 13px;
+    margin-top: 9px;
+    border: none;
+    border-radius: 9px;
+    background: #16a36b;
+    color: white;
+    font-size: 14px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+button:active {
+    opacity: .75;
+}
+
+.secondary {
+    background: #355047;
+}
+
+.danger {
+    background: #a83232;
+}
+
+.history-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    padding: 14px 0;
+    border-bottom: 1px solid #355047;
+}
+
+.history-info {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.history-date {
+    display: block;
+    font-size: 11px;
+    color: #a7c5b7;
+    margin-top: 5px;
+}
+
+.plus {
+    color: #6ee7b7;
+}
+
+.minus {
+    color: #ff8585;
+}
+
+.empty {
+    color: #a7c5b7;
+    font-size: 13px;
+    text-align: center;
+    padding: 15px 0;
+}
+
+.footer {
+    text-align: center;
+    color: #789187;
+    font-size: 12px;
+    margin: 25px 0;
+    line-height: 1.8;
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<header>
+    <div>
+        <div class="logo">MoneyBot.</div>
+        <div class="version">PERSONAL FINANCE TRACKER</div>
+    </div>
+
+    <div>💰</div>
+</header>
+
+<!-- SALDO -->
+<div class="card">
+    <div class="label">TOTAL TABUNGAN</div>
+
+    <div class="balance" id="saldo">
+        Rp0
+    </div>
+
+    <div class="label" id="status">
+        Selamat datang di MoneyBot!
+    </div>
+</div>
+
+<!-- STATISTIK -->
+<div class="stats">
+
+    <div class="card">
+        <div class="label">TOTAL PEMASUKAN</div>
+        <div class="stat-value plus" id="pemasukan">
+            Rp0
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="label">TOTAL PENGELUARAN</div>
+        <div class="stat-value minus" id="pengeluaran">
+            Rp0
+        </div>
+    </div>
+
+</div>
+
+<!-- TARGET -->
+<div class="card">
+
+    <h3>🎯 Target Tabungan</h3>
+
+    <div class="label">Target saat ini</div>
+
+    <h2 id="target" style="margin-top:8px">
+        Rp1.000.000
+    </h2>
+
+    <div class="progress">
+        <div class="progress-bar" id="bar"></div>
+    </div>
+
+    <div class="label" id="persen">
+        0% tercapai
+    </div>
+
+    <div class="label" id="kurang" style="margin-top:8px">
+        Kekurangan: Rp1.000.000
+    </div>
+
+</div>
+
+<!-- TRANSAKSI -->
+<div class="card">
+
+    <h3>💳 Catat Transaksi</h3>
+
+    <select id="jenis">
+        <option value="masuk">Tambah Tabungan</option>
+        <option value="keluar">Pengeluaran</option>
+    </select>
+
+    <input
+        type="number"
+        id="jumlah"
+        placeholder="Jumlah uang (Rp)"
+        min="1"
+        step="1"
+    >
+
+    <input
+        type="text"
+        id="keterangan"
+        placeholder="Keterangan transaksi"
+        maxlength="100"
+    >
+
+    <button onclick="tambahTransaksi()">
+        + Simpan Transaksi
+    </button>
+
+</div>
+
+<!-- UBAH TARGET -->
+<div class="card">
+
+    <h3>⚙️ Atur Target</h3>
+
+    <input
+        type="number"
+        id="targetBaru"
+        placeholder="Masukkan target baru"
+        min="1"
+        step="1"
+    >
+
+    <button onclick="ubahTarget()">
+        Simpan Target
+    </button>
+
+</div>
+
+<!-- RIWAYAT -->
+<div class="card">
+
+    <h3>📋 Riwayat Transaksi</h3>
+
+    <div id="riwayat">
+        <div class="empty">
+            Belum ada transaksi.
+        </div>
+    </div>
+
+</div>
+
+<!-- RESET -->
+<div class="card">
+
+    <h3>🔧 Pengaturan</h3>
+
+    <div class="label">
+        Reset akan menghapus saldo, target,
+        dan seluruh riwayat transaksi.
+    </div>
+
+    <button
+        class="danger"
+        onclick="resetData()">
+        Reset Semua Data
+    </button>
+
+</div>
+
+<div class="footer">
+    MONEYBOT VERSION 1.1<br>
+    Your Money, Your Future.
+</div>
+
+</div>
+
+<script>
+
+// ==================================
+// DATABASE MONEYBOT
+// ==================================
+
+const STORAGE_KEY = "moneybot_v1";
+
+function dataAwal() {
+    return {
+        saldo: 0,
+        target: 1000000,
+        riwayat: []
+    };
+}
+
+function muatData() {
+
+    try {
+        const tersimpan = localStorage.getItem(STORAGE_KEY);
+
+        if (!tersimpan) {
+            return dataAwal();
+        }
+
+        const hasil = JSON.parse(tersimpan);
+
+        if (
+            !hasil ||
+            !Number.isSafeInteger(hasil.saldo) ||
+            hasil.saldo < 0 ||
+            !Number.isSafeInteger(hasil.target) ||
+            hasil.target <= 0 ||
+            !Array.isArray(hasil.riwayat)
+        ) {
+            return dataAwal();
+        }
+
+        return hasil;
+
+    } catch (error) {
+        return dataAwal();
+    }
+}
+
+let data = muatData();
+
+// ==================================
+// FORMAT RUPIAH
+// ==================================
+
+function rupiah(angka) {
+    return "Rp" + angka.toLocaleString("id-ID");
+}
+
+// ==================================
+// SIMPAN DATA
+// ==================================
+
+function simpan() {
+
+    try {
+        localStorage.setItem(
+            STORAGE_KEY,
+            JSON.stringify(data)
+        );
+
+        return true;
+
+    } catch (error) {
+        alert("Gagal menyimpan data!");
+        return false;
+    }
+}
+
+// ==================================
+// UPDATE DASHBOARD
+// ==================================
+
+function update() {
+
+    let persen = Math.min(
+        (data.saldo / data.target) * 100,
+        100
+    );
+
+    let totalMasuk = 0;
+    let totalKeluar = 0;
+
+    data.riwayat.forEach(item => {
+
+        if (item.jenis === "masuk") {
+            totalMasuk += item.jumlah;
+        } else if (item.jenis === "keluar") {
+            totalKeluar += item.jumlah;
+        }
+
+    });
+
+    document.getElementById("saldo").textContent =
+        rupiah(data.saldo);
+
+    document.getElementById("target").textContent =
+        rupiah(data.target);
+
+    document.getElementById("pemasukan").textContent =
+        rupiah(totalMasuk);
+
+    document.getElementById("pengeluaran").textContent =
+        rupiah(totalKeluar);
+
+    document.getElementById("persen").textContent =
+        persen.toFixed(1) + "% tercapai";
+
+    document.getElementById("bar").style.width =
+        persen + "%";
+
+    document.getElementById("kurang").textContent =
+        "Kekurangan: " +
+        rupiah(Math.max(data.target - data.saldo, 0));
+
+    document.getElementById("status").textContent =
+        data.saldo >= data.target
+        ? "🎉 Target tabungan tercapai!"
+        : "Terus semangat menabung!";
+
+    tampilRiwayat();
+}
+
+// ==================================
+// TAMBAH TRANSAKSI
+// ==================================
+
+function tambahTransaksi() {
+
+    const jenis =
+        document.getElementById("jenis").value;
+
+    const jumlah =
+        Number(document.getElementById("jumlah").value);
+
+    const keterangan =
+        document.getElementById("keterangan").value.trim();
+
+    if (
+        !Number.isSafeInteger(jumlah) ||
+        jumlah <= 0
+    ) {
+        alert("Masukkan jumlah uang yang valid!");
+        return;
+    }
+
+    if (
+        jenis === "keluar" &&
+        jumlah > data.saldo
+    ) {
+        alert("Saldo tidak mencukupi!");
+        return;
+    }
+
+    if (
+        jenis === "masuk" &&
+        data.saldo + jumlah > Number.MAX_SAFE_INTEGER
+    ) {
+        alert("Jumlah saldo terlalu besar!");
+        return;
+    }
+
+    const saldoLama = data.saldo;
+
+    if (jenis === "masuk") {
+        data.saldo += jumlah;
+    } else {
+        data.saldo -= jumlah;
+    }
+
+    data.riwayat.unshift({
+
+        jenis: jenis,
+
+        jumlah: jumlah,
+
+        keterangan: keterangan || (
+            jenis === "masuk"
+            ? "Tabungan"
+            : "Pengeluaran"
+        ),
+
+        tanggal: new Date().toLocaleString("id-ID")
+
+    });
+
+    if (!simpan()) {
+        data.saldo = saldoLama;
+        data.riwayat.shift();
+        return;
+    }
+
+    update();
+
+    document.getElementById("jumlah").value = "";
+    document.getElementById("keterangan").value = "";
+
+    alert("Transaksi berhasil disimpan!");
+
+}
+
+// ==================================
+// UBAH TARGET
+// ==================================
+
+function ubahTarget() {
+
+    const target = Number(
+        document.getElementById("targetBaru").value
+    );
+
+    if (
+        !Number.isSafeInteger(target) ||
+        target <= 0
+    ) {
+        alert("Target tidak valid!");
+        return;
+    }
+
+    const targetLama = data.target;
+
+    data.target = target;
+
+    if (!simpan()) {
+        data.target = targetLama;
+        return;
+    }
+
+    update();
+
+    document.getElementById("targetBaru").value = "";
+
+    alert("Target berhasil diperbarui!");
+
+}
+
+// ==================================
+// RIWAYAT TRANSAKSI
+// ==================================
+
+function tampilRiwayat() {
+
+    const tempat =
+        document.getElementById("riwayat");
+
+    tempat.replaceChildren();
+
+    if (data.riwayat.length === 0) {
+
+        const kosong = document.createElement("div");
+
+        kosong.className = "empty";
+        kosong.textContent = "Belum ada transaksi.";
+
+        tempat.appendChild(kosong);
+
+        return;
+    }
+
+    data.riwayat.forEach(item => {
+
+        const baris = document.createElement("div");
+
+        baris.className = "history-item";
+
+        const kiri = document.createElement("div");
+
+        kiri.className = "history-info";
+
+        const nama = document.createElement("strong");
+
+        nama.textContent = item.keterangan;
+
+        const tanggal = document.createElement("span");
+
+        tanggal.className = "history-date";
+        tanggal.textContent = item.tanggal;
+
+        kiri.append(nama, tanggal);
+
+        const kanan = document.createElement("strong");
+
+        kanan.className =
+            item.jenis === "masuk"
+            ? "plus"
+            : "minus";
+
+        kanan.textContent =
+            (item.jenis === "masuk" ? "+" : "-") +
+            rupiah(item.jumlah);
+
+        baris.append(kiri, kanan);
+
+        tempat.appendChild(baris);
+
+    });
+
+}
+
+// ==================================
+// RESET MONEYBOT
+// ==================================
+
+function resetData() {
+
+    const konfirmasi = confirm(
+        "Yakin ingin mereset semua data MoneyBot?"
+    );
+
+    if (!konfirmasi) return;
+
+    const konfirmasiAkhir = confirm(
+        "PERINGATAN! Semua saldo, target, dan riwayat akan dihapus. Lanjutkan?"
+    );
+
+    if (!konfirmasiAkhir) return;
+
+    const dataLama = data;
+
+    data = dataAwal();
+
+    if (!simpan()) {
+        data = dataLama;
+        return;
+    }
+
+    update();
+
+    alert("MoneyBot berhasil direset!");
+
+}
+
+// ==================================
+// JALANKAN MONEYBOT
+// ==================================
+
+update();
+
+</script>
+
+</body>
+</html>
